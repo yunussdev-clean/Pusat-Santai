@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pusat Santai - Ep. 1: Janji 5 Menit Lagi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #12141d;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: #ffcf48;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: #a0a8c0;
+    }
+
+    /* Frame Vertikal 9:16 ala TikTok / Reels / Shorts */
+    .stage-wrapper {
+      position: relative;
+      width: 360px;
+      height: 640px;
+      background: linear-gradient(180deg, #ffeaa7 0%, #fab1a0 100%);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 4px solid #2d3436;
+    }
+
+    .watermark {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(45, 52, 54, 0.75);
+      color: #ffeaa7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      z-index: 20;
+    }
+
+    .timer-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      background: #d63031;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      z-index: 20;
+    }
+
+    /* Latar Ruangan */
+    .floor {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 140px;
+      background: #dfe6e9;
+      border-top: 4px solid #2d3436;
+    }
+
+    .door {
+      position: absolute;
+      bottom: 140px;
+      left: 22px;
+      width: 110px;
+      height: 250px;
+      background: #a29bfe;
+      border: 4px solid #2d3436;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      transition: transform 0.4s ease;
+      transform-origin: left center;
+    }
+
+    .door.closed {
+      background: #6c5ce7;
+    }
+
+    .door-knob {
+      position: absolute;
+      right: 12px;
+      top: 125px;
+      width: 12px;
+      height: 12px;
+      background: #ffeaa7;
+      border: 2px solid #2d3436;
+      border-radius: 50%;
+    }
+
+    .sofa {
+      position: absolute;
+      bottom: 140px;
+      right: 18px;
+      width: 175px;
+      height: 85px;
+      background: #00b894;
+      border: 4px solid #2d3436;
+      border-radius: 16px 16px 4px 4px;
+    }
+
+    /* Karakter SVG Container */
+    .character {
+      position: absolute;
+      bottom: 132px;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #charA {
+      left: 42px;
+      width: 115px;
+      height: 220px;
+      z-index: 10;
+    }
+
+    #charB {
+      right: 45px;
+      width: 125px;
+      height: 220px;
+      z-index: 9;
+    }
+
+    /* Animasi Gerak Komedi */
+    @keyframes bounceIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes tapFoot {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2deg); }
+    }
+
+    @keyframes panicShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-2deg); }
+      75% { transform: translateX(5px) rotate(2deg); }
+    }
+
+    .anim-idle { animation: bounceIdle 1.6s infinite ease-in-out; }
+    .anim-impatient { animation: tapFoot 0.45s infinite ease-in-out; }
+    .anim-shake { animation: panicShake 0.25s infinite; }
+
+    /* Gelembung Dialog */
+    .speech-bubble {
+      position: absolute;
+      max-width: 210px;
+      background: #ffffff;
+      color: #2d3436;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 3px solid #2d3436;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 6px 0 #2d3436;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.25s ease;
+      z-index: 30;
+    }
+
+    .speech-bubble.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #bubbleA {
+      top: 165px;
+      left: 24px;
+    }
+
+    #bubbleB {
+      top: 195px;
+      right: 24px;
+    }
+
+    /* Subtitle & Narasi Bawah */
+    .caption-bar {
+      position: absolute;
+      bottom: 24px;
+      left: 16px;
+      right: 16px;
+      background: rgba(45, 52, 54, 0.92);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      border: 2px solid #ffeaa7;
+      z-index: 35;
+    }
+
+    .sfx-pop {
+      position: absolute;
+      top: 110px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: #ff7675;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.3rem;
+      padding: 6px 16px;
+      border: 3px solid #2d3436;
+      border-radius: 12px;
+      box-shadow: 0 5px 0 #2d3436;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 40;
+    }
+
+    .sfx-pop.show {
+      transform: translateX(-50%) scale(1) rotate(-4deg);
+    }
+
+    /* Kontrol Pemutar */
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      background: #ffcf48;
+      color: #1e272e;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+
+    button:hover {
+      background: #ffd96b;
+      transform: translateY(-2px);
+    }
+
+    button.secondary {
+      background: #2f3640;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>PUSAT SANTAI STUDIO</h1>
+    <p>Ep. 1 — "Janji '5 Menit Lagi' yang Abadi"</p>
+  </div>
+
+  <div class="stage-wrapper" id="stage">
+    <div class="timer-badge" id="clockBadge">⏱️ 00:00</div>
+    <div class="watermark">@PusatSantai</div>
+    <div class="sfx-pop" id="sfxPop">TUING!!</div>
+
+    <!-- Elemen Latar -->
+    <div class="door" id="door"><div class="door-knob"></div></div>
+    <div class="sofa" id="sofa"></div>
+    <div class="floor"></div>
+
+    <!-- Gelembung Dialog -->
+    <div class="speech-bubble" id="bubbleA"></div>
+    <div class="speech-bubble" id="bubbleB"></div>
+
+    <!-- KARAKTER A: Si Tepat Waktu (Rapi, Geregetan) -->
+    <div class="character anim-impatient" id="charA">
+      <svg viewBox="0 0 120 220" width="100%" height="100%">
+        <!-- Kaki & Sepatu Rapi -->
+        <rect x="38" y="155" width="14" height="50" rx="6" fill="#2d3436"/>
+        <rect x="66" y="155" width="14" height="50" rx="6" fill="#2d3436"/>
+        <rect x="34" y="198" width="24" height="12" rx="5" fill="#0984e3"/>
+        <rect x="64" y="198" width="24" height="12" rx="5" fill="#0984e3"/>
+        <!-- Badan Kemeja Kasual -->
+        <rect x="30" y="88" width="58" height="72" rx="14" fill="#0984e3" stroke="#2d3436" stroke-width="3"/>
+        <!-- Lengan & Jam Tangan -->
+        <rect x="16" y="94" width="14" height="48" rx="7" fill="#ffeaa7" stroke="#2d3436" stroke-width="3"/>
+        <rect x="88" y="94" width="14" height="48" rx="7" fill="#ffeaa7" stroke="#2d3436" stroke-width="3"/>
+        <rect x="87" y="124" width="16" height="8" rx="2" fill="#d63031"/>
+        <!-- Kepala -->
+        <circle cx="59" cy="52" r="32" fill="#ffeaa7" stroke="#2d3436" stroke-width="3"/>
+        <!-- Rambut Rapi -->
+        <path d="M27 46 C27 18, 91 18, 91 46 C80 32, 40 32, 27 46 Z" fill="#2d3436"/>
+        <!-- Mata & Alis Geregetan -->
+        <line x1="42" y1="42" x2="54" y2="46" stroke="#2d3436" stroke-width="3" stroke-linecap="round"/>
+        <line x1="76" y1="42" x2="64" y2="46" stroke="#2d3436" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="48" cy="52" r="4" fill="#2d3436"/>
+        <circle cx="70" cy="52" r="4" fill="#2d3436"/>
+        <!-- Mulut -->
+        <path id="mouthA" d="M48 68 Q59 64 70 68" stroke="#2d3436" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- KARAKTER B: Si "5 Menit Lagi" (Rambut Berantakan, Santai Pol) -->
+    <div class="character anim-idle" id="charB">
+      <svg viewBox="0 0 120 220" width="100%" height="100%">
+        <!-- Kaki -->
+        <rect x="38" y="155" width="14" height="50" rx="6" fill="#fab1a0"/>
+        <rect x="66" y="155" width="14" height="50" rx="6" fill="#fab1a0"/>
+        <!-- Sepatu Kiri (Selalu Pakai) -->
+        <rect x="34" y="198" width="24" height="12" rx="5" fill="#e17055"/>
+        <!-- Sepatu Kanan (Awalnya Hilang / Kaos Kaki Doang) -->
+        <rect id="shoeBRight" x="64" y="198" width="22" height="11" rx="5" fill="#ffffff" stroke="#2d3436" stroke-width="2"/>
+        <!-- Badan / Handuk atau Kaos Santai -->
+        <rect id="outfitB" x="30" y="88" width="58" height="72" rx="14" fill="#ffffff" stroke="#2d3436" stroke-width="3"/>
+        <!-- Lengan -->
+        <rect x="16" y="94" width="14" height="48" rx="7" fill="#fab1a0" stroke="#2d3436" stroke-width="3"/>
+        <rect x="88" y="94" width="14" height="48" rx="7" fill="#fab1a0" stroke="#2d3436" stroke-width="3"/>
+        <!-- Kepala -->
+        <circle cx="59" cy="52" r="32" fill="#fab1a0" stroke="#2d3436" stroke-width="3"/>
+        <!-- Rambut Berantakan -->
+        <path d="M25 48 L32 22 L46 34 L59 16 L72 34 L86 22 L93 48 C78 36, 40 36, 25 48 Z" fill="#2d3436"/>
+        <!-- Mata Santai Setengah Merem -->
+        <circle cx="48" cy="52" r="4" fill="#2d3436"/>
+        <circle cx="70" cy="52" r="4" fill="#2d3436"/>
+        <line x1="41" y1="48" x2="55" y2="48" stroke="#2d3436" stroke-width="3"/>
+        <line x1="63" y1="48" x2="77" y2="48" stroke="#2d3436" stroke-width="3"/>
+        <!-- Senyum Santai -->
+        <path id="mouthB" d="M47 65 Q59 75 71 65" stroke="#2d3436" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Subtitle / Narasi Adegan -->
+    <div class="caption-bar" id="captionBar">
+      Tekan <b>▶ Putar Animasi</b> buat mulai episode perdana Pusat Santai!
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="startEpisode()">▶ Putar Animasi</button>
+    <button class="secondary" onclick="resetEpisode()">↺ Ulangi</button>
+  </div>
+
+  <script>
+    const bubbleA = document.getElementById('bubbleA');
+    const bubbleB = document.getElementById('bubbleB');
+    const captionBar = document.getElementById('captionBar');
+    const clockBadge = document.getElementById('clockBadge');
+    const charA = document.getElementById('charA');
+    const charB = document.getElementById('charB');
+    const outfitB = document.getElementById('outfitB');
+    const door = document.getElementById('door');
+    const sfxPop = document.getElementById('sfxPop');
+
+    let timers = [];
+
+    function clearAllTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function resetEpisode() {
+      clearAllTimers();
+      bubbleA.classList.remove('show');
+      bubbleB.classList.remove('show');
+      sfxPop.classList.remove('show');
+      door.classList.remove('closed');
+      clockBadge.textContent = '⏱️ 00:00';
+      charA.className = 'character anim-impatient';
+      charB.className = 'character anim-idle';
+      charB.style.right = '45px';
+      outfitB.setAttribute('fill', '#ffffff'); // masih pakai handuk putih
+      captionBar.innerHTML = 'Siap diputar! Klik <b>▶ Putar Animasi</b>.';
+    }
+
+    function speak(el, text) {
+      el.textContent = text;
+      el.classList.add('show');
+    }
+
+    function hideBubbles() {
+      bubbleA.classList.remove('show');
+      bubbleB.classList.remove('show');
+    }
+
+    function startEpisode() {
+      resetEpisode();
+
+      // 0 - 2 detik: HOOK
+      timers.push(setTimeout(() => {
+        clockBadge.textContent = '⏱️ 00:02 (HOOK)';
+        captionBar.innerHTML = '<b>[00:00]</b> Arka udah rapi di depan pintu, Bimo masih pakai handuk.';
+        speak(bubbleA, 'Udah jalan?');
+      }, 300));
+
+      timers.push(setTimeout(() => {
+        speak(bubbleB, 'Lima menit lagi, otw!');
+      }, 1600));
+
+      // 3 - 10 detik: PROSES LAMA (Time Skip)
+      timers.push(setTimeout(() => {
+        hideBubbles();
+        clockBadge.textContent = '⏱️ +45 MENIT KEMUDIAN...';
+        captionBar.innerHTML = '<b>[00:06]</b> Nyari kaos kaki sebelah... bengong mikirin masa depan...';
+        charB.className = 'character anim-shake';
+        outfitB.setAttribute('fill', '#fdcb6e'); // baru ganti kaos kuning
+      }, 3600));
+
+      timers.push(setTimeout(() => {
+        charB.className = 'character anim-idle';
+        captionBar.innerHTML = '<b>[00:10]</b> Duduk mematung 4 detik padahal udah telat parah.';
+      }, 6500));
+
+      // 11 - 16 detik: KONFRONTASI
+      timers.push(setTimeout(() => {
+        clockBadge.textContent = '⏱️ 00:14';
+        captionBar.innerHTML = '<b>[00:13]</b> Sepatu baru kepakai sebelah, pintu dibuka santai.';
+        charB.style.right = '115px';
+        speak(bubbleA, 'Katanya lima menit?!');
+      }, 9500));
+
+      timers.push(setTimeout(() => {
+        speak(bubbleB, 'Nah ini udah lima menit... yang kemarin.');
+      }, 11800));
+
+      // 17 - 20 detik: PUNCHLINE
+      timers.push(setTimeout(() => {
+        hideBubbles();
+        clockBadge.textContent = '⏱️ 00:20 (PUNCHLINE)';
+        door.classList.add('closed');
+        sfxPop.classList.add('show');
+        captionBar.innerHTML = '<b>PUNCHLINE:</b> Pintu ditutup pelan. "5 menit lagi" versi anak nongkrong!';
+      }, 15000));
+    }
+  </script>
+</body>
+</html>
